@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Optional release signing: create android/keystore.properties (git-ignored) with
+// storeFile=../../signing-key/visionbridge.p12  storePassword=...  keyAlias=visionbridge  keyPassword=...
+def keystoreProps = new Properties()
+def keystoreFile = rootProject.file('keystore.properties')
+if (keystoreFile.exists()) keystoreFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace 'in.visionbridge.eyecare.android'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'in.visionbridge.eyecare.android'
+        minSdk 29
+        targetSdk 36
+        versionCode 6
+        versionName '1.5'
+    }
+
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+                storeType 'PKCS12'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystoreFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// The web app lives at the repository root; copy it into the APK assets on every build.
+tasks.register('copyWebApp', Copy) {
+    from rootProject.file('../index.html')
+    into 'src/main/assets'
+    rename { 'eyecare.html' }
+}
+preBuild.dependsOn copyWebApp

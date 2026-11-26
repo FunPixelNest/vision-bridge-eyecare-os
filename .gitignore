@@ -1,0 +1,23 @@
+# Signing material — never commit
+*.pem
+*.der
+*.p12
+*.jks
+*.keystore
+keystore.properties
+signing-key/
+
+# Build outputs
+*.apk
+*.aab
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/eyecare.html
+
+# Tooling
+node_modules/
+.idea/
+*.iml
+.DS_Store
