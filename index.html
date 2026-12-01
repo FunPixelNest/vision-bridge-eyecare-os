@@ -1767,7 +1767,7 @@ function patientForm(ref,defaults){
   const family='<label>Family link<select name="familyId"><option value="">None</option>'+familyChoices.map(r=>
     '<option value="'+esc(r.id)+'"'+(p.familyId===r.id?' selected':'')+'>'+esc(r.uhid+' · '+r.name)+'</option>').join('')+'</select></label>';
   modal(existing?'Edit patient':'Register patient',grid(
-    input('Full name','name','required maxlength="70"')+choose('Sex','sex',sexes,p.sex)+
+    choose('Title','title',TITLES,titleOf(p.name)||defaultTitle(p))+input('Full name','name','required maxlength="70"')+choose('Sex','sex',sexes,p.sex)+
     input('Date of birth','dob',(existing?'':'required ')+'max="'+date+'" min="1900-01-01"','date')+
     input('Mobile','phone','required inputmode="numeric" pattern="[6-9][0-9]{9}" placeholder="9845012345" title="10-digit Indian mobile number"')+
     input('Address','address','maxlength="120"')+
@@ -1775,7 +1775,7 @@ function patientForm(ref,defaults){
     input('Allergies','allergies','maxlength="140"')+
     choose('Payer category','payer',payers,p.payer)+
     (existing?'<label>Registration branch <input disabled value="'+esc(p.branch)+'"></label>':choose('Registration branch','branch',counterBranches(),p.branch))+family+marketingFields(p,ref)),v=>{
-    v.name=v.name.trim();v.branch=existing?.branch||v.branch;
+    v.name=stripTitle(v.name)?withTitle(v.title,v.name):'';delete v.title;v.branch=existing?.branch||v.branch;
     if(!v.name||(!existing&&!v.dob)||!counterBranches().includes(v.branch))throw Error('Enter the patient’s name, date of birth and a branch within scope.');
     if(v.familyId&&!familyChoices.some(r=>r.id===v.familyId&&r.branch===v.branch))throw Error('Choose a family member registered at the same branch.');
     if(v.abha&&state.patients.some(r=>activePatient(r)&&r.id!==ref&&r.abha===v.abha))throw Error('That ABHA number is already linked to another patient.');
@@ -2467,7 +2467,7 @@ function ensureNabh(s){
   s.equipment.push(...mk('FM',[
     ['Medical equipment','Optical biometer','EQ-BIO-01',B[0],-170,12,'Sandeep Kulkarni (Biomedical)'],['Medical equipment','Phaco machine','EQ-PHA-01',B[0],-380,-15,'Sandeep Kulkarni (Biomedical)'],
     ['Medical equipment','OCT scanner','EQ-OCT-02',B[1],-60,300,'Sandeep Kulkarni (Biomedical)'],['Medical equipment','Autoclave validation','EQ-AC-02',B[1],-20,70,'Karan Mehta'],
-    ['Statutory licence','Drug licence (retail pharmacy)','KA-BNG-20B/21B-2291',B[0],-400,330,'Neha Joshi'],['Statutory licence','Biomedical waste authorisation','KSPCB/BMW/2024/118',B[2],-340,25,'Anil Kumar'],
+    ['Statutory licence','Drug licence (retail pharmacy)','KA-BNG-20B/21B-2291',B[0],-400,330,'Neha Joshi'],['Statutory licence','Biomedical waste authorisation','KSPCB/BMW/2024/118',B[2],-340,25,'Dr. Anil Kumar'],
     ['Fire & safety','Fire NOC','KSFES/NOC/2025/77',B[1],-360,5,'Rajendra Prasad (Facilities)'],['Fire & safety','Fire mock drill (quarterly)','DRILL-Q3',B[2],-100,-10,'Rajendra Prasad (Facilities)'],
     ['Document / SOP','SOP: Surgical safety checklist','SOP-COP-07 v3',B[0],-200,165,'Dr. Shalini Kapoor']
   ].map(([category,item,ref,branch,last,due,owner])=>({category,item,ref,branch,last:d(last),due:d(due),owner}))));
@@ -2902,7 +2902,7 @@ function ensureFeedback(s){
       staffId:st?.id||'',comment:i%4===3?'':cs[i%cs.length],source:['Family view','Front desk tablet','Phone call'][i%3],followUp:r<=2?'Follow-up needed':'No action needed',createdAt:now,createdBy:'System'});
   });
   const K=[['Meena Kumari','Safety catch','Spotted the IOL power mismatch at time-out and stopped the line.','Dr. Ramesh Iyer','Doctor',-1],
-    ['Suresh Naik','Accurate billing & collections','Closed the month-end cash reconciliation two days early with zero variance.','Anil Kumar','Branch manager',-2],
+    ['Suresh Naik','Accurate billing & collections','Closed the month-end cash reconciliation two days early with zero variance.','Dr. Anil Kumar','Branch manager',-2],
     ['Lata Gowda','Going the extra mile','Placed anti-skid mats in the dilation area right after the fall report.','Dr. Shalini Kapoor','Quality manager',-3],
     ['Divya Shetty','Patient care','Arranged a wheelchair and escorted an elderly patient through every step.','Pooja Bhandari','Branch manager',-1],
     ['Ravi Shankar','Patient care','Stayed back to explain the eye-drop schedule to an anxious family.','Anitha Prasad','Branch manager',-4],
@@ -2916,7 +2916,7 @@ function ensureFeedback(s){
     ['Imran Pasha','Teamwork','Trained two new optometrists on the auto-refractor.','Arjun Patil','Peer / colleague',-1],
     ['Deepak Rao','Patient care','Re-fitted spectacles free of charge for a child patient.','Sunita Reddy','Branch manager',-3]];
   s.kudos.push(...K.map(([n,category,message,givenBy,giverRole,dd],i)=>({id:'KD-26'+(i+1),date:d(dd),staffId:S(n).id,branch:S(n).branch,category,message,givenBy,giverRole,createdAt:now,createdBy:'System'})));
-  s.awards.push({id:'AW-DEMO-1',date:d(-25),staffId:S('Ravi Shankar').id,branch:S('Ravi Shankar').branch,award:'Employee of the month',reason:'Consistently high patient compliments and calm handling of anxious families.',reward:'Certificate + ₹2,000 voucher',approvedBy:'Anil Kumar',status:'Approved',createdAt:now,createdBy:'System'},
+  s.awards.push({id:'AW-DEMO-1',date:d(-25),staffId:S('Ravi Shankar').id,branch:S('Ravi Shankar').branch,award:'Employee of the month',reason:'Consistently high patient compliments and calm handling of anxious families.',reward:'Certificate + ₹2,000 voucher',approvedBy:'Dr. Anil Kumar',status:'Approved',createdAt:now,createdBy:'System'},
     {id:'AW-DEMO-2',date:d(-1),staffId:S('Meena Kumari').id,branch:S('Meena Kumari').branch,award:'Safety champion',reason:'Stopped a wrong-IOL near miss at time-out.',reward:'Spot award certificate',approvedBy:'Anitha Prasad',status:'Proposed',createdAt:now,createdBy:'System'});
   // OT live stages for family view
   const today=s.surgeries.filter(x=>x.date===date&&x.status==='Booked'), at=m=>new Date(Date.now()-m*60000).toISOString();
@@ -3445,9 +3445,9 @@ const KB_COLS=['To do','In progress','Review','Done'];
 const KB_PRI=['High','Medium','Low'];
 let kbModule=null, kbWho='', kbQuery='', kbDrag=null, kbJustDragged=0;
 const KB_SEED={
- Dashboard:[['Review weekly OPD footfall against target','Central is 8% under the 140 patients/day target. Check Saturday slot usage.',1,'High','Anil Kumar',1,0,'KPI'],
+ Dashboard:[['Review weekly OPD footfall against target','Central is 8% under the 140 patients/day target. Check Saturday slot usage.',1,'High','Dr. Anil Kumar',1,0,'KPI'],
   ['Add Lakeview to the morning huddle screen','Show yesterday’s visits, OT cases and collections for all three branches.',0,'Medium','Pooja Bhandari',4,1,'Ops'],
-  ['Share November MIS with the board','Footfall, surgeries, revenue mix, NPS and NABH indicators.',2,'High','Anil Kumar',0,0,'Report'],
+  ['Share November MIS with the board','Footfall, surgeries, revenue mix, NPS and NABH indicators.',2,'High','Dr. Anil Kumar',0,0,'Report'],
   ['Explain Monday branch collection mismatch','₹3,450 difference between counter and dashboard at Central.',3,'Medium','Suresh Naik',-2,0,'Finance'],
   ['Set OT utilisation alert at 70%','Notify the branch manager when theatre use falls below target.',0,'Low','Dr. Ramesh Iyer',6,0,'OT']],
  Patients:[['Merge duplicate record · Kamala Devi','Two registrations at Central. Verify Aadhaar before merging.',1,'High','Divya Shetty',0,0,'Data quality','Kamala Devi'],
@@ -3490,10 +3490,10 @@ const KB_SEED={
   ['Refund cancelled LASIK advance · Kiran Kumar','₹10,000 advance, approved by branch manager.',0,'Medium','Suresh Naik',2,0,'Refund','Kiran Kumar'],
   ['Print the day-end cash denomination sheet','Signed by cashier and manager.',3,'Low','Suresh Naik',-1,0,'Cash'],
   ['Add UPI QR at Northside counter 2','Queue builds at counter 1 at lunchtime.',0,'Low','Rahul Deshpande',7,2,'Payments']],
- Finance:[['Review November branch P&L','Compare against budget; flag variances over 5%.',1,'High','Anil Kumar',2,0,'Month-end'],
+ Finance:[['Review November branch P&L','Compare against budget; flag variances over 5%.',1,'High','Dr. Anil Kumar',2,0,'Month-end'],
   ['Reconcile card settlements with the bank','HDFC settlement short by two days of transactions.',0,'High','Suresh Naik',1,0,'Bank'],
-  ['Approve consignment IOL vendor payment','18 lenses implanted in November.',2,'Medium','Anil Kumar',0,0,'Payables'],
-  ['Budget for a second phaco machine','Northside OT is at 92% use.',0,'Medium','Anil Kumar',14,2,'Capex'],
+  ['Approve consignment IOL vendor payment','18 lenses implanted in November.',2,'Medium','Dr. Anil Kumar',0,0,'Payables'],
+  ['Budget for a second phaco machine','Northside OT is at 92% use.',0,'Medium','Dr. Anil Kumar',14,2,'Capex'],
   ['File TDS return for Q2','Filed and acknowledged.',3,'Medium','Vikram Rathod',-5,1,'Tax']],
  Counselling:[['Call back · Ramesh Chandra','Thinking it over: monofocal vs toric. Share EMI option.',1,'High','Kavya Hegde',0,0,'Follow-up','Ramesh Chandra'],
   ['Make a Kannada package comparison sheet','Monofocal, toric and EDOF with prices and what to expect.',0,'Medium','Asha Kiran',5,2,'Material'],
@@ -3511,29 +3511,29 @@ const KB_SEED={
   ['Call 12 new Instagram leads','Interested in LASIK and spectacles.',1,'High','Nikita Shah',0,1,'Leads'],
   ['Collect employee list for Manyata Tech Park eye check','List received: 640 employees.',3,'Low','Rohit Bansal',-4,1,'Corporate']],
  'Feedback & recognition':[['Call back 2-star feedback from Northside','Family says nobody updated them during surgery.',1,'High','Sunita Reddy',0,2,'Concern'],
-  ['Announce Employee of the month · Ravi Shankar','Shared on the staff WhatsApp group and notice board.',3,'Medium','Anil Kumar',-2,0,'Awards'],
-  ['Approve Safety champion award · Meena Kumari','Stopped a wrong-IOL near miss at time-out.',2,'Medium','Anil Kumar',1,0,'Awards'],
+  ['Announce Employee of the month · Ravi Shankar','Shared on the staff WhatsApp group and notice board.',3,'Medium','Dr. Anil Kumar',-2,0,'Awards'],
+  ['Approve Safety champion award · Meena Kumari','Stopped a wrong-IOL near miss at time-out.',2,'Medium','Dr. Anil Kumar',1,0,'Awards'],
   ['Place feedback QR stands at all counters','Front desk, pharmacy, optical and billing.',0,'Low','Divya Shetty',6,1,'Feedback'],
-  ['Set the quarterly recognition budget','Vouchers and certificates for 3 branches.',0,'Medium','Anil Kumar',10,0,'Budget']],
+  ['Set the quarterly recognition budget','Vouchers and certificates for 3 branches.',0,'Medium','Dr. Anil Kumar',10,0,'Budget']],
  'NABH quality':[['Root-cause analysis for the wrong-IOL near miss','Fishbone and CAPA within 7 days of the event.',1,'High','Dr. Shalini Kapoor',2,0,'RCA / CAPA'],
   ['Hand hygiene audit · Lakeview OPD','30 opportunities, WHO 5 moments.',0,'Medium','Sr. Nurse Mary Thomas',-2,1,'IPC'],
   ['Renew biomedical waste authorisation','KSPCB renewal due before 15th.',2,'High','Anitha Prasad',4,0,'Licence'],
   ['Fire drill with evacuation timing','Include the OT and recovery area.',0,'Medium','Sunita Reddy',9,2,'Facility'],
   ['Close complaint about rude reply at reception','Apology call made; staff counselled.',3,'Medium','Sunita Reddy',-1,2,'Complaint']],
- 'Audit log':[['Review role switches by non-admin users','Last 30 days, all branches.',0,'Medium','Anil Kumar',-1,0,'Security'],
-  ['Check discount approvals above ₹5,000','Match each with a written approval.',1,'High','Anil Kumar',1,0,'Finance'],
+ 'Audit log':[['Review role switches by non-admin users','Last 30 days, all branches.',0,'Medium','Dr. Anil Kumar',-1,0,'Security'],
+  ['Check discount approvals above ₹5,000','Match each with a written approval.',1,'High','Dr. Anil Kumar',1,0,'Finance'],
   ['Investigate after-hours invoice edits','Two edits at 10:40 PM at Lakeview.',2,'High','Vikram Rathod',0,1,'Security'],
-  ['Export the October audit trail for the auditor','Shared with the statutory auditor.',3,'Low','Anil Kumar',-3,0,'Audit']],
+  ['Export the October audit trail for the auditor','Shared with the statutory auditor.',3,'Low','Dr. Anil Kumar',-3,0,'Audit']],
  'Family view':[['Send Family view links to today’s OT families','WhatsApp the UHID and registered mobile.',1,'High','Ravi Shankar',0,0,'WhatsApp'],
   ['Translate status messages to Kannada','Six surgery stages and ten visit steps.',0,'Medium','Kavya Hegde',8,0,'Language'],
   ['Photo ID check for attendants at discharge','Add a tick box to the discharge counter checklist.',0,'Low','Anitha Prasad',12,0,'Safety'],
-  ['Status not refreshing after recovery update','Reported by two families at Central.',2,'Medium','Anil Kumar',1,0,'Bug'],
+  ['Status not refreshing after recovery update','Reported by two families at Central.',2,'Medium','Dr. Anil Kumar',1,0,'Bug'],
   ['Collect feedback from discharged families','18 responses this week.',3,'Low','Divya Shetty',-2,1,'Feedback']],
- 'Access & demo':[['Create login for the new optometrist at Lakeview','Role: Optometrist. Branch: Lakeview Eye Centre.',1,'Medium','Anil Kumar',0,1,'Users'],
-  ['Remove access for staff who left in November','Two front-desk accounts and one locum doctor.',0,'High','Anil Kumar',1,0,'Security'],
-  ['Connect the ERPNext test site','API user with limited roles; allow CORS for this app.',2,'High','Anil Kumar',3,0,'ERPNext'],
-  ['Hide clinical notes from the CFO role','Updated in the permissions editor.',3,'Medium','Anil Kumar',-5,0,'Permissions'],
-  ['Enable OTP sign-in for Family view','Needs SMS / WhatsApp gateway.',0,'Medium','Anil Kumar',20,0,'Roadmap']]
+ 'Access & demo':[['Create login for the new optometrist at Lakeview','Role: Optometrist. Branch: Lakeview Eye Centre.',1,'Medium','Dr. Anil Kumar',0,1,'Users'],
+  ['Remove access for staff who left in November','Two front-desk accounts and one locum doctor.',0,'High','Dr. Anil Kumar',1,0,'Security'],
+  ['Connect the ERPNext test site','API user with limited roles; allow CORS for this app.',2,'High','Dr. Anil Kumar',3,0,'ERPNext'],
+  ['Hide clinical notes from the CFO role','Updated in the permissions editor.',3,'Medium','Dr. Anil Kumar',-5,0,'Permissions'],
+  ['Enable OTP sign-in for Family view','Needs SMS / WhatsApp gateway.',0,'Medium','Dr. Anil Kumar',20,0,'Roadmap']]
 };
 function ensureKanban(s){
   s.kanban??={cards:[],next:1};
@@ -3542,7 +3542,7 @@ function ensureKanban(s){
   for(const [mod,rows] of Object.entries(KB_SEED))rows.forEach(([title,detail,col,priority,assignee,due,b,tag,pname],i)=>{
     const p=pname?s.patients.find(x=>x.name===pname):null;
     s.kanban.cards.push({id:'KB-'+String(s.kanban.next++).padStart(3,'0'),module:mod,title,detail,col:KB_COLS[col],priority,assignee,
-      due:shiftDate(date,due),branch:p?.branch||branches[b],patientId:p?.id||'',tags:tag?[tag]:[],order:i,createdAt:now,createdBy:'Anil Kumar'});
+      due:shiftDate(date,due),branch:p?.branch||branches[b],patientId:p?.id||'',tags:tag?[tag]:[],order:i,createdAt:now,createdBy:'Dr. Anil Kumar'});
   });
   s.kanban.ready=true;
 }
@@ -3550,7 +3550,7 @@ const kbCards=mod=>(state.kanban?.cards||[]).filter(c=>(!mod||c.module===mod)&&(
 const kbOverdue=c=>c.col!=='Done'&&c.due&&c.due<date;
 const kbOpen=mod=>kbCards(mod).filter(c=>c.col!=='Done').length;
 const kbCanEdit=()=>role!=='Patient / attendant'&&role!=='Auditor';
-function initials(name){return String(name||'?').replace(/^(Dr|Sr)\.\s*/,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function initials(name){return String(name||'?').replace(/^(?:(?:Dr|Sr|Mr|Mrs|Ms|Prof)\.|Master|Baby)\s*/i,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
 function avatarHue(name){let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))%360;return h;}
 const avatar=(name,cls='')=>'<span class="avatar '+cls+'" style="--h:'+avatarHue(name)+'" title="'+esc(name)+'">'+esc(initials(name))+'</span>';
 function shortDate(d){if(!d)return '';const t=new Date(d+'T12:00:00Z');return t.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'UTC'});}
@@ -3561,7 +3561,7 @@ function dueLabel(c){
   return '<span class="due'+(kbOverdue(c)?' late':n===0&&c.col!=='Done'?' today':'')+'">'+esc(txt)+'</span>';
 }
 function kbPeople(){
-  const set=new Set(['Anil Kumar']);
+  const set=new Set(['Dr. Anil Kumar']);
   (state.staff||[]).forEach(s=>set.add(s.name));(state.providers||[]).forEach(p=>set.add(p.name.split(' · ')[0]));
   (state.kanban?.cards||[]).forEach(c=>c.assignee&&set.add(c.assignee));
   return [...set];
@@ -3570,7 +3570,7 @@ function kbPeople(){
 /* ---------- Home ---------- */
 function greeting(){
   const h=Number(new Intl.DateTimeFormat('en-IN',{hour:'numeric',hour12:false,timeZone:'Asia/Kolkata'}).format(new Date()));
-  const first=(window.VB_USER||'there').split(' ')[0];
+  const parts=(window.VB_USER||'there').split(' '), first=/^(Dr|Mr|Mrs|Ms|Prof)\.$/.test(parts[0])?parts[0]+' '+(parts[1]||''):parts[0];
   return (h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', '+first;
 }
 function homeSubtitle(){
@@ -3796,7 +3796,7 @@ document.addEventListener('pointercancel',e=>{if(kbDrag&&e.pointerId===kbDrag.pi
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kbDrag?.active)endDrag(true);});
 
 /* ---------- sign in ---------- */
-const VB_USERS=[{username:'anil',email:'anil@visionbridge.in',password:'Anil@123',name:'Anil Kumar',title:'Network administrator',role:'Network admin'}];
+const VB_USERS=[{username:'anil',email:'anil@visionbridge.in',password:'Anil@123',name:'Dr. Anil Kumar',title:'Network administrator',role:'Network admin'}];
 const SESSION_KEY=key+'-session';
 function readSession(){
   try{const raw=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY);if(!raw)return null;
@@ -4229,7 +4229,7 @@ function mdKpi(ref){
 Object.assign(handlers,{mdPeriod:ref=>{mdDays=Number(ref)||90;render();},mdKpi});
 if(state.kanban&&!state.kanban.cards.some(c=>c.module==='Command Centre')){const now=new Date().toISOString();
   [['Present November leakage review to the board','Top three leaks with owners and targets.',1,'High',2,'Board'],['Set branch conversion targets for Q1','Use the best branch as the benchmark.',0,'Medium',7,'Targets'],['Approve extra OT hours at Northside','Theatre use above 90% for six weeks.',2,'High',1,'Capacity']]
-  .forEach(([title,detail,col,priority,d,tag],i)=>state.kanban.cards.push({id:'KB-'+String(state.kanban.next++).padStart(3,'0'),module:'Command Centre',title,detail,col:KB_COLS[col],priority,assignee:'Anil Kumar',due:shiftDate(date,d),branch:branches[i===2?2:0],patientId:'',tags:[tag],order:i,createdAt:now,createdBy:'Anil Kumar'}));persist();}
+  .forEach(([title,detail,col,priority,d,tag],i)=>state.kanban.cards.push({id:'KB-'+String(state.kanban.next++).padStart(3,'0'),module:'Command Centre',title,detail,col:KB_COLS[col],priority,assignee:'Dr. Anil Kumar',due:shiftDate(date,d),branch:branches[i===2?2:0],patientId:'',tags:[tag],order:i,createdAt:now,createdBy:'Dr. Anil Kumar'}));persist();}
 
 /* floating tooltip for charts */
 const mdTip=document.createElement('div');mdTip.id='mdTip';mdTip.setAttribute('role','tooltip');document.body.appendChild(mdTip);
@@ -4298,7 +4298,7 @@ function ensureJourney(s){
      ['Command Centre','Board meeting minutes · November','Minutes',B[0],'Approved extra OT hours at Northside from January. Conversion target 60% for every branch by March. Leakage review every month.',-6],
      ['Optical shop','Lab turnaround agreement · Essilor partner lab','Agreement',B[2],'Single vision 2 days, progressive 5 days, high index 6 days. Remake free if error is the lab’s.',-30],
      ['Token queue','Patient flow standard · weekday peaks','SOP',B[0],'Open second refraction station 9:30–11:30 on Mondays and Thursdays. Start dilation drops at vision station for known cases.',-9]]
-     .forEach(([module,title,category,branch,notes,dd],i)=>s.deptDocs.push({id:'DOC-'+(101+i),module,title,category,branch,notes,files:[],at:new Date(Date.parse(d(dd)+'T05:30:00Z')).toISOString(),by:['Neha Joshi','Karan Mehta','Dr. Shalini Kapoor','Suresh Naik','Kavya Hegde','Anil Kumar','Deepak Rao','Anitha Prasad'][i]}));
+     .forEach(([module,title,category,branch,notes,dd],i)=>s.deptDocs.push({id:'DOC-'+(101+i),module,title,category,branch,notes,files:[],at:new Date(Date.parse(d(dd)+'T05:30:00Z')).toISOString(),by:['Neha Joshi','Karan Mehta','Dr. Shalini Kapoor','Suresh Naik','Kavya Hegde','Dr. Anil Kumar','Deepak Rao','Anitha Prasad'][i]}));
     s.journeyReady=true;
   }
 }
@@ -4757,6 +4757,29 @@ handlers.searchPatientCard=ref=>{if($('modal').open)$('modal').close();patientCa
 Object.assign(requires,{patientCard:'',searchPatientCard:''});delete requires.patientCard;delete requires.searchPatientCard;
 ensureHistory(state);persist();
 {const _r=handlers.reset;handlers.reset=()=>{_r();const f=$('modal').querySelector('form');if(!f)return;const s0=f.onsubmit;f.onsubmit=ev=>{s0(ev);ensureHistory(state);persist();render();};};}
+
+
+/* ================= v1.6: salutations ================= */
+const TITLES=['Mr.','Mrs.','Ms.','Dr.','Prof.','Master','Baby'];
+const TITLE_RE=/^(?:(?:Mr|Mrs|Ms|Dr|Prof)\.|Master|Baby)\s+/i;
+function titleOf(name){const m=String(name||'').match(TITLE_RE);return m?TITLES.find(t=>t.toLowerCase()===m[0].trim().toLowerCase())||'':'';}
+function stripTitle(name){return String(name||'').replace(TITLE_RE,'').trim();}
+function defaultTitle(p){const age=p?.dob||p?.age?birthAge(p):30;if(age<13)return p?.sex==='Female'?'Baby':'Master';return p?.sex==='Male'?'Mr.':p?.sex==='Female'?(age>=28?'Mrs.':'Ms.'):'';}
+function withTitle(title,name){const bare=stripTitle(name);return (title?title+' ':'')+bare;}
+function ensureTitles(s){
+  if(s.titlesReady)return;
+  s.patients.forEach(p=>{if(!titleOf(p.name))p.name=withTitle(defaultTitle(p),p.name);});
+  const fix=v=>v==='Anil Kumar'?'Dr. Anil Kumar':v;
+  (s.kanban?.cards||[]).forEach(c=>{c.assignee=fix(c.assignee);c.createdBy=fix(c.createdBy);});
+  (s.deptDocs||[]).forEach(d=>d.by=fix(d.by));
+  (s.kudos||[]).forEach(k=>k.givenBy=fix(k.givenBy));(s.awards||[]).forEach(a=>a.approvedBy=fix(a.approvedBy));
+  (s.audit||[]).forEach(a=>a.user=fix(a.user));
+  s.titlesReady=true;
+}
+ensureTitles(state);persist();
+if(window.VB_USER==='Anil Kumar'){window.VB_USER='Dr. Anil Kumar';renderUserChrome();}
+{const _r=handlers.reset;handlers.reset=()=>{_r();const f=$('modal').querySelector('form');if(!f)return;const s0=f.onsubmit;f.onsubmit=ev=>{s0(ev);ensureTitles(state);persist();render();};};}
+{const _e=handlers.editPatient;handlers.editPatient=(...a)=>{_e(...a);const n=$('modal').querySelector('input[name=name]');if(n)n.value=stripTitle(n.value);};}
 
 render();
 
