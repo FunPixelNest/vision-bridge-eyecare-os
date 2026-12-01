@@ -1,5 +1,5 @@
 /* Vision Bridge EyeCare OS — offline cache. The build id below is replaced by web/build-web.mjs so each build refreshes the cache. */
-const CACHE = 'vb-eyecare-1.6-20261201133833';
+const CACHE = 'vb-eyecare-1.6-20261201134519';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './favicon.svg', './404.html',
   './icons/icon-32.png', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
