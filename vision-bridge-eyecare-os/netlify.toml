@@ -1,0 +1,4 @@
+# Netlify: connect the repo and it builds automatically. Headers come from web/public/_headers.
+[build]
+  command = "node web/build-web.mjs"
+  publish = "dist"
