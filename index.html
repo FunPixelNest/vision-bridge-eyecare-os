@@ -3561,7 +3561,7 @@ function dueLabel(c){
   return '<span class="due'+(kbOverdue(c)?' late':n===0&&c.col!=='Done'?' today':'')+'">'+esc(txt)+'</span>';
 }
 function kbPeople(){
-  const set=new Set(['Dr. Anil Kumar']);
+  const set=new Set(['Dr. Anil Kumar',...VB_USERS.map(u=>u.name)]);
   (state.staff||[]).forEach(s=>set.add(s.name));(state.providers||[]).forEach(p=>set.add(p.name.split(' · ')[0]));
   (state.kanban?.cards||[]).forEach(c=>c.assignee&&set.add(c.assignee));
   return [...set];
@@ -3796,7 +3796,8 @@ document.addEventListener('pointercancel',e=>{if(kbDrag&&e.pointerId===kbDrag.pi
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&kbDrag?.active)endDrag(true);});
 
 /* ---------- sign in ---------- */
-const VB_USERS=[{username:'anil',email:'anil@visionbridge.in',password:'Anil@123',name:'Dr. Anil Kumar',title:'Network administrator',role:'Network admin'}];
+const VB_USERS=[{username:'anil',email:'anil@visionbridge.in',password:'Anil@123',name:'Dr. Anil Kumar',title:'Network administrator',role:'Network admin'},
+  {username:'anand',email:'anand@visionbridge.in',password:'Anand@123',name:'Mr. Anand Bagaddeo',title:'Network administrator',role:'Network admin'}];
 const SESSION_KEY=key+'-session';
 function readSession(){
   try{const raw=sessionStorage.getItem(SESSION_KEY)||localStorage.getItem(SESSION_KEY);if(!raw)return null;
